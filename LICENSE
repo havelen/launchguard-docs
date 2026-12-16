@@ -1,0 +1,19 @@
+Havelen LaunchGuard Commercial & Source-Available End User License Agreement (EULA)
+Copyright (c) 2026 Havelen (havelenhq@gmail.com | https://havelen.pages.dev/)
+
+1. Free Core Grant
+Havelen grants you a worldwide, non-exclusive, royalty-free license to install and run the LaunchGuard Free Core features (static SQL/RLS analyzer rules LG001-LG007, secret hygiene scanner LG008-LG012, editor diagnostics, and CLI scan / demo) for personal and commercial software development.
+
+2. Paid Pro Tiers (Solo Perpetual Pro and Agency Pro)
+Access to Pro features (Live Two-Tenant PostgREST RLS Proof Runner, Local Webhook Stress Harness, 1-Click Remediation SQL Generator, and Agency Launch-Readiness Report exports) requires a valid LaunchGuard license key issued by Havelen via Polar.sh:
+- Solo Perpetual Pro ($29 one-time): Licensed for one individual developer across their personal or employer repositories.
+- Agency Pro ($59 one-time): Licensed for one freelancer or agency seat across unlimited client workspaces, including client report exports.
+
+3. Restrictions
+You may not redistribute modified or unmodified builds of LaunchGuard as a competing commercial product or bypass license validation mechanisms.
+
+4. Disclaimer of Warranty & Scope Notice
+LaunchGuard is provided "AS IS", without warranty of any kind, express or implied. LaunchGuard performs automated local security checks and generates technical receipts; it does not provide legal advice, formal penetration testing, or SOC 2 certification. You remain responsible for reviewing generated SQL migrations and security configurations before deploying to production.
+
+5. Limitation of Liability
+In no event shall Havelen be liable for any indirect, incidental, special, or consequential damages arising out of the use or inability to use LaunchGuard.
