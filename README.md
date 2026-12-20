@@ -10,7 +10,7 @@ Free Core covers static SQL checks (`LG001` to `LG007`), secret/JWT hygiene (`LG
 
 | Tier | Price | Machines & Scope | Included | Get License |
 | :--- | :--- | :--- | :--- | :--- |
-| **Free Core** | `$0` | Unlimited local & CI | Static SQL (`LG001`-`LG007`), secret/JWT hygiene (`LG008`-`LG012`), editor diagnostics, sidebar TreeView, CLI `scan`/`demo` | Installed |
+| **Free Core** | `$0` | Unlimited local & CI | 18 rules (`LG001`-`LG018` covering RLS, views, `auth.users`, `storage.objects`, and secrets), inline Quick Fixes, Readiness Dashboard, SARIF 2.1.0, baselines, CLI `scan`/`explain`/`init`/`demo` | Installed |
 | **Solo Perpetual Pro** | `$29` one-time (+ applicable tax) | Up to 2 machines (personal or employer repos) | Free Core + `rls-proof`, `webhook-test` (Stripe, Polar, Shopify), `fix-sql` remediation migrations | [Buy Solo Pro ($29)](https://buy.polar.sh/polar_cl_IXtAf1rJnm2gJ84BhD06mgZLSsY1ea5RPvd6Q000PAU) |
 | **Agency Pro** | `$59` one-time (+ applicable tax) | Up to 10 machines, unlimited client workspaces | Solo Pro + printable HTML/Markdown/JSON Launch-Readiness Reports (`report`) with SHA-256 digests | [Buy Agency Pro ($59)](https://buy.polar.sh/polar_cl_X0rFerDjiqMTCTShnJE0xOjlTSXAxoVVw9X9s2B0buT) |
 
@@ -32,7 +32,7 @@ LaunchGuard Offline Preflight Demo
 Static scan: 11 finding(s) (6 critical, 2 high, 3 medium) | 3 public keys verified safe (LG012)
 Remediation SQL: 16 statement(s) addressing 7 SQL issue(s) -> ./demo-output/demo_launchguard_rls_fixes.sql
 Two-Tenant RLS Proof: 1/2 table(s) isolated (projects=PASS, invoices=FAIL leak caught) | SHA-256 72f12b4fbcbbd5ba
-Stripe Webhook Stress (loopback 127.0.0.1): 5/5 scenarios passed | SHA-256 eb3206b515dc4484
+Stripe Webhook Stress (loopback 127.0.0.1): 6/6 scenarios passed | SHA-256 eb3206b515dc4484
 Reports written:
   HTML: ./demo-output/launchguard-report.html
   MD:   ./demo-output/launchguard-report.md
@@ -54,6 +54,11 @@ LaunchGuard parses `supabase/schemas/*.sql`, `supabase/migrations/*.sql`, and SQ
 | `LG005` | Medium | `MATERIALIZED VIEW` in `public` without `REVOKE SELECT ... FROM anon, authenticated`. |
 | `LG006` | Medium | Table with RLS enabled and zero active `CREATE POLICY` statements. |
 | `LG007` | Medium | Missing explicit 2026 Supabase `GRANT` statements (`42501 permission denied for table`), missing custom schema `GRANT USAGE`, or deprecated legacy `service_role` SQL key references. |
+| `LG013` | Critical | Regular `VIEW` in `public` or an exposed schema omitting `WITH (security_invoker = on)`, bypassing RLS as view owner (`security_definer_view`). |
+| `LG014` | Critical | Exposed `VIEW`, `MATERIALIZED VIEW`, or `GRANT` exposing `auth.users` PII to `anon` or `authenticated` (`auth_users_exposed`). |
+| `LG015` | Critical | Overly permissive `storage.objects` / `realtime.messages` RLS policies or sensitive `storage.buckets` created with `public = true`. |
+| `LG016` | High | Open `SELECT USING (true)` policy exposing sensitive tenant/billing tables (`users`, `invoices`, `orders`, `payments`, `profiles`, `messages`, `api_keys`). |
+| `LG017` | Low | Unwrapped `auth.uid()`, `auth.jwt()`, or `auth.role()` inside RLS policies causing per-row re-evaluation (`auth_rls_initplan`). |
 
 ### 2. Zero-False-Alarm Secret & Key Hygiene (`LG008` to `LG012`)
 
@@ -64,6 +69,7 @@ LaunchGuard parses `supabase/schemas/*.sql`, `supabase/migrations/*.sql`, and SQ
 | `LG010` | Critical | Flags Stripe `sk_live_...`, `rk_live_...`, and webhook signing secrets (`whsec_...`, Stripe / Polar / Standard Webhooks) in client code, client-prefixed env vars, or tracked `.env` files. |
 | `LG011` | Critical | Flags Polar `polar_oat_...` and `polar_whs_...` in client code, client-prefixed env vars, or tracked `.env` files. |
 | `LG012` | Info | Explicitly verifies and whitelists public-by-design keys (`sb_publishable_...`, `pk_live_...`, `pk_test_...`, and decoded `role="anon"` JWTs) with zero warnings. |
+| `LG018` | Critical | Flags exposed `postgresql://` URIs with passwords, Supabase PATs (`sbp_`), Shopify (`shpat_`/`shpss_`), AI/email/cloud keys (`sk-proj-`, `sk-ant-`, `re_`, `ghp_`, `AKIA`), PEM private keys, and client-prefixed secret env vars (`NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY`). |
 
 ### 3. Pro Verification Suites (Local-Only Execution)
 
@@ -81,8 +87,15 @@ Run directly with `npx @havelen/launchguard <command>`, or install globally via 
 # Scan a workspace (Free Core)
 npx @havelen/launchguard scan .
 
-# Fail CI when critical or high issues exist
+# Fail CI when critical or high issues exist, or output SARIF 2.1.0 for GitHub Code Scanning
 npx @havelen/launchguard scan . --fail-on high
+npx @havelen/launchguard scan . --format sarif > launchguard.sarif
+
+# Adopt incrementally in existing repositories with baselines, rules explain, and CI scaffolding
+npx @havelen/launchguard scan . --write-baseline .launchguard-baseline.json
+npx @havelen/launchguard scan . --baseline .launchguard-baseline.json --fail-on high
+npx @havelen/launchguard explain LG013
+npx @havelen/launchguard init
 
 # Run the self-contained offline preflight demonstration
 npx @havelen/launchguard demo
